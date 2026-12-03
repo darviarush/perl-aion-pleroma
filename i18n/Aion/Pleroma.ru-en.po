@@ -1,0 +1,110 @@
+msgid "Aion::Pleroma - контейнер эонов"
+msgstr "Aion::Pleroma - container of aeons"
+
+msgid "Реализует паттерн контейнера зависимостей."
+msgstr "Implements the dependency container pattern."
+
+msgid "Эон создаётся при запросе из контейнера через метод `get` или `resolve`, либо через аспект `eon` как ленивый `default`. Ленивость можно отменить через аспект `lazy`."
+msgstr "An eon is created when requesting from a container via the `get` or `resolve` method, or via the `eon` aspect as a lazy `default`. Laziness can be canceled via the `lazy` aspect."
+
+msgid "Контейнер можно получить с помощью `Aion->pleroma`."
+msgstr "The container can be obtained using `Aion->pleroma`."
+
+msgid "Конфигурацию для создания эонов получает из конфига `PLEROMA` и файла аннотаций (см. `Aion::Annotation`).\n"
+"# CONFIG"
+msgstr "The configuration for creating eons is obtained from the `PLEROMA` config and the annotation file (see `Aion::Annotation`).\n"
+"#CONFIG"
+
+msgid "Настройки модуля, которые можно установить в `.env`:"
+msgstr "Module settings that can be set in `.env`:"
+
+msgid "* AION_PLEROMA_AUTOWARE – подгружать модули автоматически, даже если они не прописаны в конфигурации. По умолчанию `1`."
+msgstr "* AION_PLEROMA_AUTOWARE – load modules automatically, even if they are not specified in the configuration. Default is `1`."
+
+msgid "В `etc/*.yml` можно добавить ключ `aion.eon` с описанием дополнительных эонов. Это позволяет собирать эоны декларативно: задавать аргументы конструктора (именованные или упорядоченные), вызывать методы после создания и передавать ссылки на другие эоны через `@`."
+msgstr "You can add the `aion.eon` key to `etc/*.yml` with a description of additional eons. This allows you to assemble eons declaratively: specify constructor arguments (named or ordered), call methods after creation, and pass references to other eons via `@`."
+
+msgid "Опишем классы эонов."
+msgstr "Let us describe the classes of eons."
+
+msgid "Файл lib/Ex/Eon/Astronomer.pm:"
+msgstr "File lib/Ex/Eon/Astronomer.pm:"
+
+msgid "Файл lib/Ex/Eon/Planet.pm:"
+msgstr "File lib/Ex/Eon/Planet.pm:"
+
+msgid "Теперь конфигурация эонов. У эона-учёного `Ex::Eon::Galileo` аргументы заданы упорядоченно (`arguments` – массив), после создания вызывается метод `observe` со ссылкой на другой эон (`@Ex::Eon::Saturn`). У планет `arguments` – хеш, а аргумент `discoverer` ссылается (`@`) на эон учёного."
+msgstr "Now the configuration of the eons. The eon-scientist `Ex::Eon::Galileo` has arguments specified in order (`arguments` is an array), after creation the `observe` method is called with a link to another eon (`@Ex::Eon::Saturn`). For planets, `arguments` is a hash, and the `discoverer` argument refers (`@`) to the scientist's eon."
+
+msgid "Файл etc/aion/include.yml:"
+msgstr "File etc/aion/include.yml:"
+
+msgid "В конфигурации эон `Ex::Eon::Jupiter` описан раньше, чем `Ex::Eon::Galileo` (на которого он ссылается через `@`). Порядок описания не важен: эоны порождаются лениво при запросе, поэтому `@`-ссылка разрешается уже на готовый эон."
+msgstr "In the configuration, the eon `Ex::Eon::Jupiter` is described before `Ex::Eon::Galileo` (which it refers to via `@`). The order of description is not important: eons are generated lazily when requested, so the `@` link is resolved to a ready-made eon."
+
+msgid "Прочитаем конфигурацию из `etc/aion/include.yml` и передадим её контейнеру."
+msgstr "Let's read the configuration from `etc/aion/include.yml` and pass it to the container."
+
+msgid "## Круговая зависимость"
+msgstr "## Circular dependency"
+
+msgid "Если эоны ссылаются друг на друга, то контейнер не сможет их породить. Цикл вычисляется уже при добавлении эона (`autoware`) — на этапе сборки конфигурации — и выбрасывается исключение с цепочкой ссылок."
+msgstr "If eons refer to each other, then the container will not be able to spawn them. The cycle is calculated already when adding an eon (`autoware`) - at the stage of assembling the configuration - and an exception with a chain of references is thrown."
+
+msgid "Каждый эон в `aion.eon` описывается строкой или хешем."
+msgstr "Each eon in `aion.eon` is described by a string or hash."
+
+msgid "Строка задаёт конструктор `'класс#метод'` (или просто `'класс'`), метод по умолчанию – `new`. Так создаются самые простые эоны без аргументов."
+msgstr "The line specifies the constructor `'class#method'` (or just `'class'`), the default method is `new`. This is how the simplest eons are created without arguments."
+
+msgid "Хеш может содержать ключи:"
+msgstr "The hash can contain the keys:"
+
+msgid ""
+"* `class` – класс (пакет) эона. Если не указан и ключ эона похож на имя класса (`/^[\\w:]+$/`), используется сам ключ.\n"
+"* `method` – метод класса-конструктора. По умолчанию `new`.\n"
+"* `arguments` – аргументы конструктора:\n"
+"  * хеш – именованные аргументы (`new => %hash`);\n"
+"  * массив – упорядоченные аргументы (`new => @array`).\n"
+"* `calls` – список вызовов методов после создания эона. Каждый вызов – имя метода (без аргументов) или массив `[имя_метода, аргументы...]`."
+msgstr ""
+"* `class` – class (package) of the eon. If not specified and the eon key is similar to the class name (`/^[\\w:]+$/`), the key itself is used.\n"
+"* `method` – method of the constructor class. Defaults to `new`.\n"
+"* `arguments` – constructor arguments:\n"
+"* hash – named arguments (`new => %hash`);\n"
+"* array – ordered arguments (`new => @array`).\n"
+"* `calls` – list of method calls after eon creation. Each call is a method name (without arguments) or an array `[method_name, arguments...]`."
+
+msgid "Значение аргумента (или элемента вызова), начинающееся с `@`, воспринимается как ссылка на другой эон: `@ключ` заменяется порождённым эоном из контейнера."
+msgstr "An argument (or call element) value starting with `@` is treated as a reference to another eon: `@key` is replaced by the child eon from the container."
+
+msgid "Конфигурация: ключ => 'класс#метод_класса'."
+msgstr "Configuration: key => 'class#class_method'."
+
+msgid "Файл lib/Ex/Eon/AnimalEon.pm:"
+msgstr "File lib/Ex/Eon/AnimalEon.pm:"
+
+msgid "Файл etc/annotation/eon.ann:"
+msgstr "File etc/annotation/eon.ann:"
+
+msgid "Совокупность порождённых эонов."
+msgstr "The totality of generated eons."
+
+msgid "Получить эон из контейнера."
+msgstr "Receive an eon from the container."
+
+msgid "Получить эон из контейнера или исключение, если его там нет."
+msgstr "Get an eon from the container or an exception if it is not there."
+
+msgid "Добавить эон в плерому. `$config` – строка `'класс#метод'` (или просто `'класс'`) либо хеш с ключами `class`, `method`, а также опционально `arguments`/`calls` (см. выше). Если `$key` не задан, он выводится из конфигурации."
+msgstr "Add an aeon to the pleroma. `$config` – the string `'class#method'` (or just `'class'`) or a hash with the keys `class`, `method`, and optionally `arguments`/`calls` (see above). If `$key` is not specified, it is output from the configuration."
+
+msgid "Файл lib/Ex/Eon/AstroEon.pm:"
+msgstr "File lib/Ex/Eon/AstroEon.pm:"
+
+msgid "⚖ **GPLv3**"
+msgstr "⚖ **GPLv3**"
+
+msgid "The Aion::Pleroma module is copyright © 2025 Yaroslav O. Kosmina. Rusland. All rights reserved."
+msgstr "The Aion::Pleroma module is copyright © 2025 Yaroslav O. Kosmina. Rusland. All rights reserved."
+
